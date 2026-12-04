@@ -1,8 +1,12 @@
 {
-  "name": "db",
+  "name": "@repo/db",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema/schema.ts"
+  },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },
@@ -13,7 +17,8 @@
   "dependencies": {
     "@neondatabase/serverless": "^1.2.1",
     "dotenv": "^18.0.10",
-    "drizzle-orm": "1.0.0-rc.6"
+    "drizzle-orm": "1.0.0-rc.6",
+    "fractional-indexing": "^4.0.0"
   },
   "devDependencies": {
     "@types/node": "26.4.1",

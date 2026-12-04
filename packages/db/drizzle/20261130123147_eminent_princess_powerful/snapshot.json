@@ -1,0 +1,217 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "d6db2c0e-8f6b-487f-bb8c-71eb66fe35d0",
+  "prevIds": [
+    "35fbce74-02b5-4f5f-87e1-df0240f3624f"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "comments"
+      ],
+      "writes": [
+        "s|fk|public.comments.comments_user_id_users_id_fkey",
+        "n|fk|public.comments.comments_user_id_users_id_fkey",
+        "e|fk|public.comments.comments_user_id_users_id_fkey",
+        "n|con|public.comments.comments_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.comments",
+        "n|sch|public",
+        "e|col|public.comments.user_id"
+      ]
+    },
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "org_members"
+      ],
+      "writes": [
+        "s|fk|public.org_members.org_members_user_id_users_id_fkey",
+        "n|fk|public.org_members.org_members_user_id_users_id_fkey",
+        "e|fk|public.org_members.org_members_user_id_users_id_fkey",
+        "n|con|public.org_members.org_members_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.org_members",
+        "n|sch|public",
+        "e|col|public.org_members.user_id"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "users"
+      ],
+      "writes": [
+        "s|tbl|public.users",
+        "n|tbl|public.users",
+        "e|tbl|public.users",
+        "n|rel|public.users",
+        "n|type|public.users"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "issues",
+        "position"
+      ],
+      "writes": [
+        "s|colprop|public.issues.position.type",
+        "s|colprop|public.issues.position.default"
+      ],
+      "reads": [
+        "n|tbl|public.issues",
+        "n|sch|public",
+        "n|col|public.issues.position"
+      ],
+      "sqlHash": "966aaa64019d90aa"
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "comments"
+      ],
+      "writes": [
+        "s|fk|public.comments.comments_user_id_user_id_fkey",
+        "n|fk|public.comments.comments_user_id_user_id_fkey",
+        "e|fk|public.comments.comments_user_id_user_id_fkey",
+        "n|con|public.comments.comments_user_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.comments",
+        "n|sch|public",
+        "n|tbl|neon_auth.user",
+        "n|sch|neon_auth",
+        "n|col|public.comments.user_id",
+        "n|col|neon_auth.user.id",
+        "e|uniqueness|neon_auth.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "org_members"
+      ],
+      "writes": [
+        "s|fk|public.org_members.org_members_user_id_user_id_fkey",
+        "n|fk|public.org_members.org_members_user_id_user_id_fkey",
+        "e|fk|public.org_members.org_members_user_id_user_id_fkey",
+        "n|con|public.org_members.org_members_user_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.org_members",
+        "n|sch|public",
+        "n|tbl|neon_auth.user",
+        "n|sch|neon_auth",
+        "n|col|public.org_members.user_id",
+        "n|col|neon_auth.user.id",
+        "e|uniqueness|neon_auth.user.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "comments",
+        "name": "comments_user_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "neon_auth",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "org_members",
+        "name": "org_members_user_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "neon_auth",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"users\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"users\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"users\",\"name\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"users\",\"email\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"users\",\"created_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"comments\",\"comments_user_id_users_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"org_members\",\"org_members_user_id_users_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"users\",\"users_pkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "uniques\u0000[\"public\",\"users\",\"users_email_key\"]"
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"issues\",\"position\"]",
+      "set": {
+        "type": "text"
+      }
+    }
+  ]
+}

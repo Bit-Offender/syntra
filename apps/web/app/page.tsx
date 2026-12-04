@@ -1,102 +1,117 @@
-import Image, { type ImageProps } from "next/image";
-import { Button } from "@repo/ui/button";
-import styles from "./page.module.css";
+import Link from "next/link";
 
-type Props = Omit<ImageProps, "src"> & {
-  srcLight: string;
-  srcDark: string;
-};
+import { BoardPreview } from "@/components/marketing/board-preview";
+import { buttonVariants } from "@/components/ui/button";
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { cn } from "@/lib/utils";
+import { auth } from "@/lib/auth/server";
+import { redirect } from "next/navigation";
 
-const ThemeImage = (props: Props) => {
-  const { srcLight, srcDark, ...rest } = props;
+export const dynamic = "force-dynamic";
+
+const features = [
+  {
+    title: "Organisations",
+    text: "Group your people and their boards in one shared space.",
+  },
+  {
+    title: "Boards and sections",
+    text: "Shape each board around the way your team works.",
+  },
+  {
+    title: "Issues and comments",
+    text: "Track every task and keep the discussion next to it.",
+  },
+];
+
+export default async function Home() {
+  const { data: session, error } = await auth.getSession({
+    query: { disableRefresh: "true" },
+  });
+  const user = session?.user;
+
+  if (error) {
+    console.error(error);
+    throw new Error("Could not load your session.");
+  }
+
+  if (user) {
+    redirect("/orgs");
+  }
 
   return (
-    <>
-      <Image {...rest} src={srcLight} className="imgLight" />
-      <Image {...rest} src={srcDark} className="imgDark" />
-    </>
-  );
-};
+    <main className="dark relative min-h-screen overflow-hidden bg-slate-950 text-foreground">
+      {/* Soft background glow */}
+      <div className="pointer-events-none absolute -top-40 left-1/2 size-[36rem] -translate-x-1/2 rounded-full bg-indigo-500/20 blur-3xl" />
+      <div className="pointer-events-none absolute top-1/2 -right-40 size-96 rounded-full bg-teal-400/10 blur-3xl" />
 
-export default function Home() {
-  return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <ThemeImage
-          className={styles.logo}
-          srcLight="turborepo-dark.svg"
-          srcDark="turborepo-light.svg"
-          alt="Turborepo logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol>
-          <li>
-            Get started by editing <code>apps/web/app/page.tsx</code>
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+      <div className="relative mx-auto flex max-w-5xl flex-col gap-20 px-6 py-6">
+        {/* Navigation */}
+        <nav className="flex items-center justify-between">
+          <span className="text-xl font-semibold tracking-tight">syntra</span>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/auth/sign-in"
+              className={buttonVariants({ variant: "ghost" })}
+            >
+              Sign in
+            </Link>
+            <Link
+              href="/auth/sign-up"
+              className={cn(
+                buttonVariants(),
+                "bg-indigo-500 text-white hover:bg-indigo-400",
+              )}
+            >
+              Sign up
+            </Link>
+          </div>
+        </nav>
 
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new/clone?demo-description=Learn+to+implement+a+monorepo+with+a+two+Next.js+sites+that+has+installed+three+local+packages.&demo-image=%2F%2Fimages.ctfassets.net%2Fe5382hct74si%2F4K8ZISWAzJ8X1504ca0zmC%2F0b21a1c6246add355e55816278ef54bc%2FBasic.png&demo-title=Monorepo+with+Turborepo&demo-url=https%3A%2F%2Fexamples-basic-web.vercel.sh%2F&from=templates&project-name=Monorepo+with+Turborepo&repository-name=monorepo-turborepo&repository-url=https%3A%2F%2Fgithub.com%2Fvercel%2Fturborepo%2Ftree%2Fmain%2Fexamples%2Fbasic&root-directory=apps%2Fdocs&skippable-integrations=1&teamSlug=vercel&utm_source=create-turbo"
-            target="_blank"
-            rel="noopener noreferrer"
+        {/* Hero */}
+        <section className="flex flex-col items-center gap-6 text-center">
+          <h1 className="max-w-2xl text-4xl font-semibold tracking-tight sm:text-6xl">
+            Plan your work,{" "}
+            <span className="bg-linear-to-r from-indigo-300 to-teal-200 bg-clip-text text-transparent">
+              without the noise
+            </span>
+          </h1>
+          <p className="max-w-xl text-lg text-slate-400">
+            Syntra is a simple kanban board for teams. See what needs doing,
+            what is in progress and what is done.
+          </p>
+          <Link
+            href="/auth/sign-up"
+            className={cn(
+              buttonVariants(),
+              "h-11 bg-indigo-500 px-8 text-white hover:bg-indigo-400",
+            )}
           >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            href="https://turborepo.dev/docs?utm_source"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.secondary}
-          >
-            Read our docs
-          </a>
-        </div>
-        <Button appName="web" className={styles.secondary}>
-          Open alert
-        </Button>
-      </main>
-      <footer className={styles.footer}>
-        <a
-          href="https://vercel.com/templates?search=turborepo&utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          href="https://turborepo.dev?utm_source=create-turbo"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to turborepo.dev →
-        </a>
-      </footer>
-    </div>
+            Get started
+          </Link>
+        </section>
+
+        <section className="mx-auto w-full max-w-3xl">
+          <BoardPreview />
+        </section>
+
+        {/* Features: one column on phones, three from the "sm" breakpoint */}
+        <section className="grid gap-4 pb-12 sm:grid-cols-3">
+          {features.map((feature) => (
+            <Card key={feature.title} className="bg-white/5">
+              <CardHeader>
+                <CardTitle>{feature.title}</CardTitle>
+                <CardDescription>{feature.text}</CardDescription>
+              </CardHeader>
+            </Card>
+          ))}
+        </section>
+      </div>
+    </main>
   );
 }

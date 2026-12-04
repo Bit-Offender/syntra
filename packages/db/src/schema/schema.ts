@@ -9,16 +9,10 @@ import {
   foreignKey,
   unique,
 } from "drizzle-orm/pg-core";
+import { authUser } from "./auth-schema";
 
 export const orgRoleEnum = pgEnum("org_role", ["admin", "member"]);
 export const boardRoleEnum = pgEnum("board_role", ["viewer", "editor"]);
-
-export const users = snakeCase.table("users", {
-  id: uuid().primaryKey().defaultRandom(),
-  name: text(),
-  email: text().notNull().unique(),
-  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
-});
 
 export const orgs = snakeCase.table("orgs", {
   id: uuid().primaryKey().defaultRandom(),
@@ -34,7 +28,7 @@ export const orgMembers = snakeCase.table(
       .references(() => orgs.id, { onDelete: "cascade" }),
     userId: uuid()
       .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
+      .references(() => authUser.id, { onDelete: "cascade" }),
     role: orgRoleEnum().notNull(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
@@ -57,12 +51,9 @@ export const boards = snakeCase.table(
 export const boardMembers = snakeCase.table(
   "board_members",
   {
-    boardId: uuid()
-      .notNull(),
-    userId: uuid()
-      .notNull(),
-    orgId: uuid()
-      .notNull(),
+    boardId: uuid().notNull(),
+    userId: uuid().notNull(),
+    orgId: uuid().notNull(),
     role: boardRoleEnum().notNull(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
@@ -81,16 +72,18 @@ export const boardMembers = snakeCase.table(
   ],
 );
 
-export const sections = snakeCase.table("sections", {
-  id: uuid().primaryKey().notNull().defaultRandom(),
-  title: text().notNull(),
-  boardId: uuid()
-    .notNull()
-    .references(() => boards.id, { onDelete: "cascade" }),
-  position: integer().notNull(),
-  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
-},
-(table) => [unique().on(table.boardId, table.position)]
+export const sections = snakeCase.table(
+  "sections",
+  {
+    id: uuid().primaryKey().notNull().defaultRandom(),
+    title: text().notNull(),
+    boardId: uuid()
+      .notNull()
+      .references(() => boards.id, { onDelete: "cascade" }),
+    position: integer().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [unique().on(table.boardId, table.position)],
 );
 
 export const issues = snakeCase.table(
@@ -102,10 +95,12 @@ export const issues = snakeCase.table(
     sectionId: uuid()
       .notNull()
       .references(() => sections.id, { onDelete: "restrict" }),
-    position: integer().notNull(),
+    position: text().notNull(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [unique().on(table.sectionId, table.position)],
+  (table) => [
+    unique().on(table.sectionId, table.position),
+  ],
 );
 
 export const comments = snakeCase.table("comments", {
@@ -116,6 +111,6 @@ export const comments = snakeCase.table("comments", {
     .references(() => issues.id, { onDelete: "cascade" }),
   userId: uuid()
     .notNull()
-    .references(() => users.id, { onDelete: "cascade" }),
+    .references(() => authUser.id, { onDelete: "cascade" }),
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });

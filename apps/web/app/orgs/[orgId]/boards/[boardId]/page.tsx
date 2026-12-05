@@ -1,5 +1,9 @@
+import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CreateSectionForm } from "@/components/boards/create-section-form";
+import { getBoard, getBoardRole, getBoardSections, getOrgRole } from "@repo/db";
+import { requireUser } from "@/lib/session";
 
 type Issue = {
   id: string;
@@ -13,21 +17,8 @@ type Section = {
   issues: Issue[];
 };
 
-// Placeholder data: replace with your queries
 const board = { title: "Board title" };
 
-const sections: Section[] = [
-  {
-    id: "1",
-    title: "Todo",
-    issues: [
-      { id: "a", title: "First issue", description: "Short description" },
-      { id: "b", title: "Second issue", description: null },
-    ],
-  },
-  { id: "2", title: "In progress", issues: [] },
-  { id: "3", title: "Done", issues: [] },
-];
 
 export default async function BoardPage({
   params,
@@ -35,12 +26,28 @@ export default async function BoardPage({
   params: Promise<{ orgId: string; boardId: string }>;
 }) {
   const { orgId, boardId } = await params;
+  const user = await requireUser();
+
+  const board = await getBoard(boardId);
+  if (!board || board.orgId !== orgId) notFound();
+
+  const orgRole = await getOrgRole(user.id, orgId);
+  if (!orgRole) notFound();
+
+  const isAdmin = orgRole === "admin";
+  const boardRole = isAdmin ? null : await getBoardRole(user.id, boardId);
+  if (!isAdmin && !boardRole) notFound();
+
+  const canEdit = isAdmin || boardRole === "editor";
+
+  const rows = await getBoardSections(boardId);
+  const sections: Section[] = rows.map((row) => ({ ...row, issues: [] }));
 
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-6 p-6">
       <header className="flex items-center justify-between gap-4">
         <h1 className="truncate text-2xl font-semibold">{board.title}</h1>
-        <Button>New section</Button>
+        {canEdit && <CreateSectionForm orgId={orgId} boardId={boardId} />}
       </header>
 
       {sections.length === 0 ? (
@@ -89,6 +96,6 @@ export default async function BoardPage({
           ))}
         </div>
       )}
-    </div>  
+    </div>
   );
 }

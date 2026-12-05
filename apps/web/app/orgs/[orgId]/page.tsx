@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { CreateBoardDialog } from "@/components/boards/create-board-dialog";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
-import { getUserBoards } from "@repo/db";
+import { getOrgRole, getUserBoards } from "@repo/db";
 import { requireUser } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -21,6 +21,8 @@ export default async function OrgPage({
     orgId,
   );
 
+  const role = await getOrgRole(user.id, orgId);
+
   return (
     <div className="flex flex-col gap-6 p-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -30,7 +32,7 @@ export default async function OrgPage({
             Pick a board to open it.
           </p>
         </div>
-        <CreateBoardDialog orgId={orgId} />
+        {role === "admin" && <CreateBoardDialog orgId={orgId} />}
       </div>
 
       {boards.length === 0 ? (

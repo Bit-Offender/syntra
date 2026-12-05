@@ -1,0 +1,63 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "5d5c0f3a-7e3c-4d12-aefa-7952db8fd08e",
+  "prevIds": [
+    "d6db2c0e-8f6b-487f-bb8c-71eb66fe35d0"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "sections"
+      ],
+      "writes": [
+        "s|uq|public.sections.sections_board_id_position_unique",
+        "n|uq|public.sections.sections_board_id_position_unique",
+        "e|uq|public.sections.sections_board_id_position_unique",
+        "n|con|public.sections.sections_board_id_position_unique",
+        "n|rel|public.sections_board_id_position_unique"
+      ],
+      "reads": [
+        "n|tbl|public.sections",
+        "n|sch|public",
+        "e|col|public.sections.board_id",
+        "e|col|public.sections.position"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.sections.board_id.position"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "sections",
+        "position"
+      ],
+      "writes": [
+        "s|col|public.sections.position",
+        "n|col|public.sections.position",
+        "e|col|public.sections.position"
+      ],
+      "reads": [
+        "n|tbl|public.sections",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"sections\",\"position\"]"
+    },
+    {
+      "op": "drop",
+      "key": "uniques\u0000[\"public\",\"sections\",\"sections_board_id_position_unique\"]"
+    }
+  ]
+}

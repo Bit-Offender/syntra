@@ -7,7 +7,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,  
+  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,6 +15,8 @@ import { useActionState, useState } from "react";
 import { submitOrg } from "@/app/orgs/(list)/actions";
 
 function CreateOrgForm({ onSuccess }: { onSuccess: () => void }) {
+  const [name, setName] = useState("");
+
   async function handleSubmitOrg(
     prevState: Parameters<typeof submitOrg>[0],
     formData: FormData,
@@ -32,16 +34,24 @@ function CreateOrgForm({ onSuccess }: { onSuccess: () => void }) {
     <form className="flex flex-col gap-4" action={formAction}>
       <div className="flex flex-col gap-2">
         <Label htmlFor="org-name">Name</Label>
-        <Input id="org-name" name="name" required placeholder="Acme Inc." />
+        <Input
+          id="org-name"
+          name="name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          required
+          maxLength={100}
+          placeholder="Acme Inc."
+        />
       </div>
-      <Button type="submit" disabled={isPending}>
-        {isPending ? "Creating org..." : "Create"}
-      </Button>
       {state && "error" in state && (
         <p role="alert" className="text-sm text-destructive">
           {state.error}
         </p>
       )}
+      <Button type="submit" disabled={isPending}>
+        {isPending ? "Creating org..." : "Create"}
+      </Button>
     </form>
   );
 }

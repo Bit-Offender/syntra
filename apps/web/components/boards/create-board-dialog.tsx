@@ -21,7 +21,9 @@ function CreateBoardForm({
   onSuccess: () => void;
   orgId: string;
 }) {
-  async function handleSubmitOrg(
+  const [name, setName] = useState("");
+
+  async function handleSubmitBoard(
     prevState: Parameters<typeof submitBoard>[0],
     formData: FormData,
   ) {
@@ -32,22 +34,32 @@ function CreateBoardForm({
     return state;
   }
 
-  const [state, formAction, isPending] = useActionState(handleSubmitOrg, null);
+  const [state, formAction, isPending] = useActionState(handleSubmitBoard, null);
 
   return (
     <form className="flex flex-col gap-4" action={formAction}>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="org-name">Name</Label>
-        <Input id="org-name" name="name" required placeholder="Acme Inc." />
+        <Label htmlFor="board-name">Name</Label>
+        <Input
+          id="board-name"
+          name="name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          required
+          maxLength={100}
+          placeholder="Sprint 1"
+        />
       </div>
-      <Button type="submit" disabled={isPending}>
-        {isPending ? "Creating org..." : "Create"}
-      </Button>
+
       {state && "error" in state && (
         <p role="alert" className="text-sm text-destructive">
           {state.error}
         </p>
       )}
+
+      <Button type="submit" disabled={isPending}>
+        {isPending ? "Creating board..." : "Create"}
+      </Button>
     </form>
   );
 }

@@ -1,0 +1,251 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "872584c5-aa4d-413e-a262-877ba8ab1a9c",
+  "prevIds": [
+    "5d5c0f3a-7e3c-4d12-aefa-7952db8fd08e"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "board_members",
+        "board_members_user_org_idx"
+      ],
+      "writes": [
+        "s|idx|public.board_members_user_org_idx",
+        "n|idx|public.board_members_user_org_idx",
+        "e|idx|public.board_members_user_org_idx",
+        "n|rel|public.board_members_user_org_idx"
+      ],
+      "reads": [
+        "n|tbl|public.board_members",
+        "n|sch|public",
+        "n|col|public.board_members.user_id",
+        "n|col|public.board_members.org_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "boards",
+        "boards_org_idx"
+      ],
+      "writes": [
+        "s|idx|public.boards_org_idx",
+        "n|idx|public.boards_org_idx",
+        "e|idx|public.boards_org_idx",
+        "n|rel|public.boards_org_idx"
+      ],
+      "reads": [
+        "n|tbl|public.boards",
+        "n|sch|public",
+        "n|col|public.boards.org_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "comments",
+        "comments_issue_created_idx"
+      ],
+      "writes": [
+        "s|idx|public.comments_issue_created_idx",
+        "n|idx|public.comments_issue_created_idx",
+        "e|idx|public.comments_issue_created_idx",
+        "n|rel|public.comments_issue_created_idx"
+      ],
+      "reads": [
+        "n|tbl|public.comments",
+        "n|sch|public",
+        "n|col|public.comments.issue_id",
+        "n|col|public.comments.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "org_members",
+        "org_members_user_idx"
+      ],
+      "writes": [
+        "s|idx|public.org_members_user_idx",
+        "n|idx|public.org_members_user_idx",
+        "e|idx|public.org_members_user_idx",
+        "n|rel|public.org_members_user_idx"
+      ],
+      "reads": [
+        "n|tbl|public.org_members",
+        "n|sch|public",
+        "n|col|public.org_members.user_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "sections",
+        "sections_board_title_unique"
+      ],
+      "writes": [
+        "s|idx|public.sections_board_title_unique",
+        "n|idx|public.sections_board_title_unique",
+        "e|idx|public.sections_board_title_unique",
+        "n|rel|public.sections_board_title_unique"
+      ],
+      "reads": [
+        "n|tbl|public.sections",
+        "n|sch|public",
+        "n|col|public.sections.board_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "board_members",
+        "name": "board_members_user_org_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "org_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "boards",
+        "name": "boards_org_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "org_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "comments",
+        "name": "comments_issue_created_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "issue_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "org_members",
+        "name": "org_members_user_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sections",
+        "name": "sections_board_title_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "board_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "lower(\"title\")",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

@@ -1,8 +1,7 @@
 import { AppNavbar } from "@/components/layout/app-navbar";
 import { OrgsSidebar } from "@/components/layout/orgs-sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import { auth } from "@/lib/auth/server";
-import { redirect } from "next/navigation";
+import { requireUser } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
@@ -11,16 +10,7 @@ export default async function OrgsLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { data: session, error } = await auth.getSession();
-  const user = session?.user;
-
-  if (error) {
-    console.error(error);
-  }
-
-  if (!user) {
-    redirect("/auth/sign-in");
-  }
+  const user = await requireUser();
 
   return (
     <SidebarProvider>

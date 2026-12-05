@@ -20,7 +20,6 @@ export function OrgsSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
-                {/* "render" makes the button an actual link */}
                 <SidebarMenuButton isActive render={<Link href="/orgs" />}>
                   Organisations
                 </SidebarMenuButton>

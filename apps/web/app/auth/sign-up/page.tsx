@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState, type FormEvent } from "react";
 
 import { AuthShell } from "@/components/auth/auth-shell";
 import { Button } from "@/components/ui/button";
@@ -17,9 +17,20 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 import { signUpWithEmail } from "./actions";
+import { SocialButtons } from "@/components/auth/social-buttons";
 
 export default function SignUpForm() {
   const [state, formAction, isPending] = useActionState(signUpWithEmail, null);
+  const [mismatch, setMismatch] = useState(false);
+  const error = mismatch ? "Passwords do not match" : state?.error;
+
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    const data = new FormData(e.currentTarget);
+    if (data.get("password") !== data.get("confirmPassword")) {
+      e.preventDefault();
+      setMismatch(true);
+    }
+  }
 
   return (
     <AuthShell>
@@ -32,7 +43,12 @@ export default function SignUpForm() {
         </CardHeader>
 
         <CardContent>
-          <form action={formAction} className="flex flex-col gap-5">
+          <form
+            action={formAction}
+            onSubmit={handleSubmit}
+            onChange={() => setMismatch(false)}
+            className="flex flex-col gap-5"
+          >
             <div className="flex flex-col gap-2">
               <Label htmlFor="name">Name</Label>
               <Input
@@ -66,18 +82,33 @@ export default function SignUpForm() {
                 name="password"
                 type="password"
                 autoComplete="new-password"
+                minLength={8}
                 required
                 placeholder="••••••••"
                 className="h-10"
               />
             </div>
 
-            {state?.error && (
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="confirmPassword">Confirm password</Label>
+              <Input
+                id="confirmPassword"
+                name="confirmPassword"
+                type="password"
+                autoComplete="new-password"
+                required
+                minLength={8}
+                placeholder="••••••••"
+                className="h-10"
+              />
+            </div>
+
+            {error && (
               <p
                 role="alert"
                 className="rounded-md bg-red-500/10 px-3 py-2 text-sm text-red-300"
               >
-                {state.error}
+                {error}
               </p>
             )}
 
@@ -90,6 +121,8 @@ export default function SignUpForm() {
             </Button>
           </form>
         </CardContent>
+
+        <SocialButtons />
 
         <CardFooter className="justify-center text-sm text-muted-foreground">
           <p>

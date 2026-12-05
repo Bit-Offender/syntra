@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 import { signInWithEmail } from "./actions";
+import { SocialButtons } from "@/components/auth/social-buttons";
 
 export default function SignInForm() {
   const [state, formAction, isPending] = useActionState(signInWithEmail, null);
@@ -77,6 +78,8 @@ export default function SignInForm() {
             </Button>
           </form>
         </CardContent>
+
+        <SocialButtons />
 
         <CardFooter className="justify-center text-sm text-muted-foreground">
           <p>

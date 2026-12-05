@@ -11,6 +11,7 @@ import {
 import { cn } from "@/lib/utils";
 import { auth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
@@ -30,28 +31,15 @@ const features = [
 ];
 
 export default async function Home() {
-  const { data: session, error } = await auth.getSession({
-    query: { disableRefresh: "true" },
-  });
-  const user = session?.user;
-
-  if (error) {
-    console.error(error);
-    throw new Error("Could not load your session.");
-  }
-
-  if (user) {
-    redirect("/orgs");
-  }
+  const user = await getCurrentUser();
+  if (user) redirect("/orgs");
 
   return (
     <main className="dark relative min-h-screen overflow-hidden bg-slate-950 text-foreground">
-      {/* Soft background glow */}
       <div className="pointer-events-none absolute -top-40 left-1/2 size-[36rem] -translate-x-1/2 rounded-full bg-indigo-500/20 blur-3xl" />
       <div className="pointer-events-none absolute top-1/2 -right-40 size-96 rounded-full bg-teal-400/10 blur-3xl" />
 
       <div className="relative mx-auto flex max-w-5xl flex-col gap-20 px-6 py-6">
-        {/* Navigation */}
         <nav className="flex items-center justify-between">
           <span className="text-xl font-semibold tracking-tight">syntra</span>
           <div className="flex items-center gap-2">
@@ -73,7 +61,6 @@ export default async function Home() {
           </div>
         </nav>
 
-        {/* Hero */}
         <section className="flex flex-col items-center gap-6 text-center">
           <h1 className="max-w-2xl text-4xl font-semibold tracking-tight sm:text-6xl">
             Plan your work,{" "}
@@ -100,7 +87,6 @@ export default async function Home() {
           <BoardPreview />
         </section>
 
-        {/* Features: one column on phones, three from the "sm" breakpoint */}
         <section className="grid gap-4 pb-12 sm:grid-cols-3">
           {features.map((feature) => (
             <Card key={feature.title} className="bg-white/5">

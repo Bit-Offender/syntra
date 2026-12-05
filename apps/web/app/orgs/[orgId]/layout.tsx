@@ -1,9 +1,9 @@
 import { AppNavbar } from "@/components/layout/app-navbar";
 import { OrgSidebar } from "@/components/layout/sidebar-org";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import { auth } from "@/lib/auth/server";
+import { requireUser } from "@/lib/session";
 import { getUserBoards, getUserOrg } from "@repo/db";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
@@ -15,17 +15,8 @@ export default async function OrgLayout({
   params: Promise<{ orgId: string }>;
 }) {
   const { orgId } = await params;
-  const { data: session, error } = await auth.getSession();
-  const user = session?.user;
 
-  if (error) {
-    console.error(error);
-    throw new Error("Could not load your session.");
-  }
-
-  if (!user) {
-    redirect("/auth/sign-in");
-  }
+  const user = await requireUser();
 
   const org = await getUserOrg(user.id, orgId);
 

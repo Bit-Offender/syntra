@@ -7,24 +7,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { auth } from "@/lib/auth/server";
-import { redirect } from "next/navigation";
 import { getUserOrgs } from "@repo/db";
+import { requireUser } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
 export default async function OrgsPage() {
-  const { data: session, error } = await auth.getSession();
-  const user = session?.user;
-
-  if (error) {
-    console.error(error);
-    throw new Error("Could not load your session.");
-  }
-
-  if (!user) {
-    redirect("/auth/sign-in");
-  }
+  const user = await requireUser();
 
   const orgs = await getUserOrgs(user.id);
 

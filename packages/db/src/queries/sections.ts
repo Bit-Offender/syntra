@@ -3,11 +3,16 @@ import { db } from "../client";
 import { sections } from "../schema/schema";
 
 export async function getBoardSections(boardId: string) {
-  return await db
-    .select()
-    .from(sections)
-    .where(eq(sections.boardId, boardId))
-    .orderBy(sections.createdAt);
+  return await db.query.sections.findMany({
+    where: { boardId },
+    orderBy: { createdAt: "asc" },
+    with: {
+      issues: {
+        columns: { id: true, title: true, description: true },
+        orderBy: { position: "asc" }
+      }
+    }
+  })
 }
 
 export async function createBoardSection(title: string, boardId: string) {

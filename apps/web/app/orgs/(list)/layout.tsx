@@ -16,7 +16,7 @@ export default async function OrgsLayout({
     <SidebarProvider>
       <OrgsSidebar />
       <SidebarInset>
-        <AppNavbar name={user.name} email={user.email} />
+        <AppNavbar name={user.name} email={user.email} image={user.image} />
         {children}
       </SidebarInset>
     </SidebarProvider>

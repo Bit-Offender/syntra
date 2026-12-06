@@ -2,30 +2,26 @@ import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CreateSectionForm } from "@/components/boards/create-section-form";
-import { getBoard, getBoardRole, getBoardSections, getOrgRole } from "@repo/db";
+import { DeleteIssueButton } from "@/components/boards/delete-issue-button";
+import {
+  getBoard,
+  getBoardRole,
+  getBoardSections,
+  getIssueComments,
+  getOrgRole,
+} from "@repo/db";
 import { requireUser } from "@/lib/session";
-
-type Issue = {
-  id: string;
-  title: string;
-  description: string | null;
-};
-
-type Section = {
-  id: string;
-  title: string;
-  issues: Issue[];
-};
-
-const board = { title: "Board title" };
-
+import Link from "next/link";
 
 export default async function BoardPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ orgId: string; boardId: string }>;
+  searchParams: Promise<{ issue?: string }>;
 }) {
   const { orgId, boardId } = await params;
+  const { issue: issueId } = await searchParams;
   const user = await requireUser();
 
   const board = await getBoard(boardId);
@@ -40,8 +36,12 @@ export default async function BoardPage({
 
   const canEdit = isAdmin || boardRole === "editor";
 
-  const rows = await getBoardSections(boardId);
-  const sections: Section[] = rows.map((row) => ({ ...row, issues: [] }));
+  const sections = await getBoardSections(boardId);
+
+  const openIssue = issueId
+    ? sections.flatMap((s) => s.issues).find((i) => i.id === issueId)
+    : undefined;
+  const comments = openIssue ? await getIssueComments(openIssue.id) : [];
 
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-6 p-6">
@@ -75,7 +75,21 @@ export default async function BoardPage({
                   <li key={issue.id}>
                     <Card className="gap-1 py-3">
                       <CardHeader className="px-3">
-                        <CardTitle className="text-sm">{issue.title}</CardTitle>
+                        <div className="flex items-start justify-between gap-2">
+                          <Link href={`?issue=${issue.id}`} scroll={false}>
+                            <CardTitle className="text-sm">
+                              {issue.title}
+                            </CardTitle>
+                          </Link>
+                          {canEdit && (
+                            <DeleteIssueButton
+                              orgId={orgId}
+                              boardId={boardId}
+                              issueId={issue.id}
+                              issueTitle={issue.title}
+                            />
+                          )}
+                        </div>
                       </CardHeader>
                       {issue.description && (
                         <CardContent className="px-3">

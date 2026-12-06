@@ -8,6 +8,8 @@ import {
 } from "@repo/db";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/session";
+import { canEditBoard } from "@/lib/permissions";
+import { deleteIssue } from "@repo/db";
 
 export async function createSection(
   _prevState: { error: string } | { success: boolean } | null,
@@ -56,5 +58,24 @@ export async function createSection(
   }
 
   revalidatePath(`/orgs/${orgId}/boards/${boardId}`, "layout");
+  return { success: true };
+}
+
+export async function deleteIssueAction(
+  prevState: { error: string } | { success: boolean } | null,
+  orgId: string,
+  boardId: string,
+  issueId: string,
+): Promise<{ error: string } | { success: true }> {
+  const user = await requireUser();
+
+  if (!(await canEditBoard(user.id, orgId, boardId))) {
+    return { error: "Issue not found" };
+  }
+
+  const deletedId = await deleteIssue(issueId, boardId);
+  if (!deletedId) return { error: "Issue not found" };
+
+  revalidatePath(`/orgs/${orgId}/boards/${boardId}`);
   return { success: true };
 }

@@ -22,6 +22,10 @@ export async function submitOrg(
     return { error: "Name can't be empty" };
   }
 
+  if (title.length > 100) {
+    return { error: "Name must be 100 characters or fewer" };
+  }
+
   try {
     await createOrg(userId, title);
   } catch (error) {

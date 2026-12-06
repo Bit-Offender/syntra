@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CreateSectionForm } from "@/components/boards/create-section-form";
 import { DeleteIssueButton } from "@/components/boards/delete-issue-button";
+import { CreateIssueForm } from "@/components/boards/create-issue-form";
 import {
   getBoard,
   getBoardRole,
@@ -103,9 +104,13 @@ export default async function BoardPage({
                 ))}
               </ul>
 
-              <Button variant="ghost" size="sm" className="justify-start">
-                + Add issue
-              </Button>
+              {canEdit && (
+                <CreateIssueForm
+                  orgId={orgId}
+                  boardId={boardId}
+                  sectionId={section.id}
+                />
+              )}
             </section>
           ))}
         </div>

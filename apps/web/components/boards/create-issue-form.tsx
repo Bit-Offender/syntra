@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createIssueAction } from "@/app/orgs/[orgId]/boards/[boardId]/actions";
+import { Textarea } from "../ui/textarea";
 
 type State = { error: string } | { success: boolean } | null;
 
@@ -49,7 +50,7 @@ export function CreateIssueForm({
   return (
     <form action={action} className="flex flex-col gap-2">
       <Input name="title" placeholder="Issue title" required autoFocus />
-      <textarea
+      <Textarea
         name="description"
         placeholder="Description (optional)"
         rows={3}

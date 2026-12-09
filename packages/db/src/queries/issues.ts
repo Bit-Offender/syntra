@@ -2,6 +2,7 @@ import { and, desc, eq, inArray } from "drizzle-orm";
 import { db } from "../client";
 import { comments, issues, sections } from "../schema/schema";
 import { authUser } from "../schema/auth-schema";
+import { escape } from "node:querystring";
 
 export async function createIssue(
   title: string,
@@ -36,7 +37,7 @@ export async function deleteIssue(issueId: string, boardId: string) {
 }
 
 export async function getIssueComments(issueId: string) {
-  return await db
+  return db
     .select({
       id: comments.id,
       content: comments.content,
@@ -47,5 +48,13 @@ export async function getIssueComments(issueId: string) {
     .from(comments)
     .innerJoin(authUser, eq(comments.userId, authUser.id))
     .where(eq(comments.issueId, issueId))
-    .orderBy(desc(comments.createdAt));
+    .orderBy(comments.createdAt);
+}
+
+export async function updateIssue(issueId: string, position: string, sectionId: string){
+  const res = await db.update(issues).set({position, sectionId}).where(eq(issues.id, issueId)).returning({id: issues.id});
+  if(res.length === 0){
+    return { error: "Could not update issues" }
+  }
+  return { success: true };
 }

@@ -1,6 +1,6 @@
 "use server";
 
-import { createBoard, getOrgRole } from "@repo/db";
+import { addOrgMemberByEmail, createBoard, getOrgRole } from "@repo/db";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/session";
 
@@ -39,4 +39,23 @@ export async function submitBoard(
 
   revalidatePath(`/orgs/${orgId}`, "layout");
   return { success: true };
+}
+
+export async function inviteOrgMemberAction(
+  orgId: string,
+  _prev: string,
+  formData: FormData,
+) {
+  const user = await requireUser(); 
+  if (!user || await getOrgRole(user.id, orgId) !== "admin") return "Not allowed.";
+
+  const email = String(formData.get("email") ?? "").trim();
+  const role = formData.get("role");
+  if (!email || (role !== "admin" && role !== "member")) return "Invalid input.";
+
+  const message = await addOrgMemberByEmail({
+    orgId, email, role, inviterId: user.id,
+  });
+  revalidatePath(`/orgs/${orgId}`);
+  return message;
 }

@@ -8,7 +8,7 @@ export async function getBoardSections(boardId: string) {
     orderBy: { createdAt: "asc" },
     with: {
       issues: {
-        columns: { id: true, title: true, description: true, position: true, },
+        columns: { id: true, title: true, description: true, position: true, sectionId: true},
         orderBy: { position: "asc" }
       }
     }

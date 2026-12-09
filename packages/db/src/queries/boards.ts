@@ -1,6 +1,7 @@
 import { db } from "../client";
-import { and, eq } from "drizzle-orm";
-import { boardMembers, boards, sections } from "../schema/schema";
+import { and, eq, sql } from "drizzle-orm";
+import { boardMembers, boards, orgMembers, sections } from "../schema/schema";
+import { authUser } from "../schema/auth-schema";
 
 export async function getUserBoards(userId: string, orgId: string) {
   return await db
@@ -34,17 +35,19 @@ export async function createBoard(
   const boardId = crypto.randomUUID();
   const now = Date.now();
 
-  await db.batch([
-    db.insert(boards).values({ id: boardId, title, orgId }),
-    db.insert(boardMembers).values({ boardId, userId, orgId, role: "editor" }),
-    db.insert(sections).values(
+  await db.transaction(async (tx) => {
+    await tx.insert(boards).values({ id: boardId, title, orgId });
+    await tx
+      .insert(boardMembers)
+      .values({ boardId, userId, orgId, role: "editor" });
+    await tx.insert(sections).values(
       DEFAULT_SECTIONS.map((sectionTitle, index) => ({
         boardId,
         title: sectionTitle,
         createdAt: new Date(now + index),
       })),
-    ),
-  ]);
+    );
+  });
 
   return boardId;
 }
@@ -58,4 +61,40 @@ export async function getBoardRole(userId: string, boardId: string) {
     );
 
   return row?.role ?? null;
+}
+
+export async function addBoardMemberByEmail(input: {
+  orgId: string;
+  boardId: string;
+  email: string;
+  role: "viewer" | "editor";
+  inviterId: string;
+}) {
+  const { orgId, boardId, email, role, inviterId } = input;
+
+  const [user] = await db
+    .select({ id: authUser.id })
+    .from(authUser)
+    .where(eq(sql`lower(${authUser.email})`, email.trim().toLowerCase()));
+
+  if (!user) return "No account with that email. Ask them to sign up first.";
+  if (user.id === inviterId) return "You can't change your own role.";
+
+  await db.transaction(async (tx) => {
+    await tx
+      .insert(orgMembers)
+      .values({ orgId, userId: user.id, role: "member" })
+      .onConflictDoNothing(); // never downgrades an existing admin
+
+    await tx
+      .insert(boardMembers)
+      .values({ boardId, orgId, userId: user.id, role })
+      .onConflictDoUpdate({
+        target: [boardMembers.boardId, boardMembers.userId],
+        set: { role }, 
+        setWhere: eq(boardMembers.orgId, orgId),
+      });
+  });
+
+  return "Member added.";
 }

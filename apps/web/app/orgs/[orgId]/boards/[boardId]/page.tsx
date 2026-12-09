@@ -13,6 +13,9 @@ import {
 } from "@repo/db";
 import { requireUser } from "@/lib/session";
 import Link from "next/link";
+import BoardClient from "@/components/boards/board-client";
+import { IssuePanel } from "@/components/boards/issue-panel";
+import { InviteForm } from "@/components/boards/invite-form";
 
 export default async function BoardPage({
   params,
@@ -23,6 +26,7 @@ export default async function BoardPage({
 }) {
   const { orgId, boardId } = await params;
   const { issue: issueId } = await searchParams;
+  
   const user = await requireUser();
 
   const board = await getBoard(boardId);
@@ -49,71 +53,24 @@ export default async function BoardPage({
       <header className="flex items-center justify-between gap-4">
         <h1 className="truncate text-2xl font-semibold">{board.title}</h1>
         {canEdit && <CreateSectionForm orgId={orgId} boardId={boardId} />}
+        {orgRole === "admin" && <InviteForm orgId={orgId} boardId={boardId} />}
       </header>
 
-      {sections.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          No sections yet. Create one to get started.
-        </p>
-      ) : (
-        <div className="grid flex-1 auto-cols-[18rem] grid-flow-col items-start gap-4 overflow-x-auto pb-4">
-          {sections.map((section) => (
-            <section
-              key={section.id}
-              className="flex flex-col gap-3 rounded-xl bg-muted/50 p-3"
-            >
-              <div className="flex items-center justify-between px-1">
-                <h2 className="truncate text-sm font-medium">
-                  {section.title}
-                </h2>
-                <span className="text-xs text-muted-foreground">
-                  {section.issues.length}
-                </span>
-              </div>
+      <BoardClient
+        sections={sections}
+        orgId={orgId}
+        boardId={boardId}
+        canEdit={canEdit}
+      />
 
-              <ul className="flex min-h-12 flex-col gap-2">
-                {section.issues.map((issue) => (
-                  <li key={issue.id}>
-                    <Card className="gap-1 py-3">
-                      <CardHeader className="px-3">
-                        <div className="flex items-start justify-between gap-2">
-                          <Link href={`?issue=${issue.id}`} scroll={false}>
-                            <CardTitle className="text-sm">
-                              {issue.title}
-                            </CardTitle>
-                          </Link>
-                          {canEdit && (
-                            <DeleteIssueButton
-                              orgId={orgId}
-                              boardId={boardId}
-                              issueId={issue.id}
-                              issueTitle={issue.title}
-                            />
-                          )}
-                        </div>
-                      </CardHeader>
-                      {issue.description && (
-                        <CardContent className="px-3">
-                          <p className="line-clamp-2 text-xs text-muted-foreground">
-                            {issue.description}
-                          </p>
-                        </CardContent>
-                      )}
-                    </Card>
-                  </li>
-                ))}
-              </ul>
-
-              {canEdit && (
-                <CreateIssueForm
-                  orgId={orgId}
-                  boardId={boardId}
-                  sectionId={section.id}
-                />
-              )}
-            </section>
-          ))}
-        </div>
+      {openIssue && (
+        <IssuePanel
+          key={openIssue.id}
+          orgId={orgId}
+          boardId={boardId}
+          issue={openIssue}
+          comments={comments}
+        />
       )}
     </div>
   );

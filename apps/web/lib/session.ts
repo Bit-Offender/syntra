@@ -1,8 +1,19 @@
 import { cache } from "react";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth/server"; 
+import { getUserById } from "@repo/db";
+import { auth } from "@/lib/auth/server";
 
 export const getCurrentUser = cache(async () => {
+  if (process.env.NODE_ENV === "development" && process.env.DEV_USER_ID) {
+    const devId =
+      (await cookies()).get("dev_user")?.value ?? process.env.DEV_USER_ID;
+
+    const dev = await getUserById(devId);
+    if (!dev) throw new Error(`Dev user ${devId} not found in neon_auth.user`);
+    return dev;
+  }
+
   const { data: session, error } = await auth.getSession({
     query: { disableRefresh: "true" },
   });

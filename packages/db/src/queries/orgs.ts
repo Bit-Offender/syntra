@@ -1,6 +1,7 @@
 import { db } from "../client";
+import { authUser } from "../schema/auth-schema";
 import { orgs, orgMembers } from "../schema/schema";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 
 export async function getUserOrgs(userId: string) {
   return await db
@@ -28,12 +29,10 @@ export async function getUserOrg(userId: string, orgId: string) {
 export async function createOrg(userId: string, orgTitle: string) {
   const uuid = crypto.randomUUID();
 
-  await db.batch([
-    db.insert(orgs).values({ id: uuid, title: orgTitle }),
-    db
-      .insert(orgMembers)
-      .values({ orgId: uuid, userId: userId, role: "admin" }),
-  ]);
+  await db.transaction(async (tx) => {
+    await tx.insert(orgs).values({ id: uuid, title: orgTitle });
+    await tx.insert(orgMembers).values({ orgId: uuid, userId, role: "admin" });
+  });
 
   return uuid;
 }
@@ -45,4 +44,31 @@ export async function getOrgRole(userId: string, orgId: string) {
     .where(and(eq(orgMembers.orgId, orgId), eq(orgMembers.userId, userId)));
 
   return row?.role ?? null;
+}
+
+export async function addOrgMemberByEmail(input: {
+  orgId: string;
+  email: string;
+  role: "admin" | "member";
+  inviterId: string;
+}) {
+  const { orgId, email, role, inviterId } = input;
+
+  const [user] = await db
+    .select({ id: authUser.id })
+    .from(authUser)
+    .where(eq(sql`lower(${authUser.email})`, email.trim().toLowerCase()));
+
+  if (!user) return "No account with that email. Ask them to sign up first.";
+  if (user.id === inviterId) return "You can't change your own role.";
+
+  await db
+    .insert(orgMembers)
+    .values({ orgId, userId: user.id, role })
+    .onConflictDoUpdate({
+      target: [orgMembers.orgId, orgMembers.userId],
+      set: { role }, 
+    });
+
+  return "Member added.";
 }

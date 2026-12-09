@@ -4,6 +4,7 @@ import { CreateBoardDialog } from "@/components/boards/create-board-dialog";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { getOrgRole, getUserBoards } from "@repo/db";
 import { requireUser } from "@/lib/session";
+import { InviteOrgForm } from "@/components/orgs/invite-org-form";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +33,7 @@ export default async function OrgPage({
             Pick a board to open it.
           </p>
         </div>
+        {role === "admin" && <InviteOrgForm orgId={orgId} />}
         {role === "admin" && <CreateBoardDialog orgId={orgId} />}
       </div>
 

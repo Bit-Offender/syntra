@@ -8,6 +8,9 @@ import {
   getBoardRole,
   getBoardSections,
   getOrgRole,
+  createComment,
+  addBoardMemberByEmail,
+  updateIssue,
 } from "@repo/db";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/session";
@@ -133,6 +136,137 @@ export async function deleteIssueAction(
 
   const deletedId = await deleteIssue(issueId, boardId);
   if (!deletedId) return { error: "Issue not found" };
+
+  revalidatePath(`/orgs/${orgId}/boards/${boardId}`);
+  return { success: true };
+}
+
+export async function createCommentAction(
+  orgId: string,
+  boardId: string,
+  issueId: string,
+  _prevState: { error: string } | { success: boolean } | null,
+  formData: FormData,
+) {
+  const user = await requireUser();
+
+  const orgRole = await getOrgRole(user.id, orgId);
+  const board = await getBoard(boardId);
+  if (!orgRole || !board || board.orgId !== orgId) {
+    return { error: "Board not found." };
+  }
+  if (orgRole !== "admin" && !(await getBoardRole(user.id, boardId))) {
+    return { error: "Board not found." };
+  }
+
+  const rawContent = formData.get("content");
+  if (typeof rawContent !== "string") {
+    return { error: "Comment must be provided" };
+  }
+
+  const comment = rawContent.trim();
+  if (!comment) {
+    return { error: "Comment can't be empty" };
+  }
+
+  const commentId = await createComment(issueId, user.id, comment);
+  if (!commentId) {
+    return { error: "Can't create comment" };
+  }
+
+  revalidatePath(`/orgs/${orgId}/boards/${boardId}`);
+  return { success: true };
+}
+
+export async function inviteMemberAction(
+  orgId: string,
+  boardId: string,
+  _prev: string,
+  formData: FormData,
+) {
+  const user = await requireUser();
+  if (!user || (await getOrgRole(user.id, orgId)) !== "admin")
+    return "Not allowed.";
+
+  const email = String(formData.get("email") ?? "").trim();
+  const role = formData.get("role");
+  if (!email || (role !== "viewer" && role !== "editor"))
+    return "Invalid input.";
+
+  const message = await addBoardMemberByEmail({
+    orgId,
+    boardId,
+    email,
+    role,
+    inviterId: user.id,
+  });
+
+  revalidatePath(`/orgs/${orgId}/boards/${boardId}`);
+
+  return message;
+}
+
+export async function moveIssueAction(
+  orgId: string,
+  boardId: string,
+  issueId: string,
+  sectionId: string,
+  beforeId: string | null,
+  afterId: string | null,
+): Promise<{ error: string } | { success: true }> {
+  const user = await requireUser();
+
+  if (!(await canEditBoard(user.id, orgId, boardId))) {
+    return { error: "Not authorized." };
+  }
+
+  const sections = await getBoardSections(boardId);
+  const allIssues = sections.flatMap((s) => s.issues);
+
+  const section = sections.find((s) => s.id === sectionId);
+  if (!section) return { error: "Section not found." };
+
+  const issue = allIssues.find((i) => i.id === issueId);
+  if (!issue) return { error: "Issue not found." };
+
+  const beforeIssue = beforeId
+    ? allIssues.find((i) => i.id === beforeId)
+    : null;
+
+  const afterIssue = afterId ? allIssues.find((i) => i.id === afterId) : null;
+
+  const destinationIssues = section.issues.filter((i) => i.id !== issueId);
+
+  const beforeIndex = destinationIssues.findIndex((i) => i.id === beforeId);
+
+  const afterIndex = destinationIssues.findIndex((i) => i.id === afterId);
+
+  const validPosition =
+    beforeId === null && afterId === null
+      ? destinationIssues.length === 0
+      : beforeId === null
+        ? afterIndex === 0
+        : afterId === null
+          ? beforeIndex === destinationIssues.length - 1
+          : afterIndex - beforeIndex === 1;
+
+  if (
+    (beforeId && !beforeIssue) ||
+    (afterId && !afterIssue) ||
+    (beforeIssue && beforeIssue.sectionId !== sectionId) ||
+    (afterIssue && afterIssue.sectionId !== sectionId) ||
+    !validPosition
+  ) {
+    return { error: "Invalid issue position." };
+  }
+
+  const position = generateKeyBetween(
+    beforeIssue?.position ?? null,
+    afterIssue?.position ?? null,
+  );
+
+  const res = await updateIssue(issueId, position, sectionId);
+  if (res.error) return res;
 
   revalidatePath(`/orgs/${orgId}/boards/${boardId}`);
   return { success: true };

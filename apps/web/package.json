@@ -12,6 +12,8 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
+    "@dnd-kit/helpers": "^0.5.3",
+    "@dnd-kit/react": "^0.5.3",
     "@neon/auth": "^0.8.2",
     "@repo/db": "workspace:*",
     "@repo/ui": "workspace:*",

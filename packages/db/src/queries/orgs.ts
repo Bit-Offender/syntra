@@ -29,10 +29,10 @@ export async function getUserOrg(userId: string, orgId: string) {
 export async function createOrg(userId: string, orgTitle: string) {
   const uuid = crypto.randomUUID();
 
-  await db.transaction(async (tx) => {
-    await tx.insert(orgs).values({ id: uuid, title: orgTitle });
-    await tx.insert(orgMembers).values({ orgId: uuid, userId, role: "admin" });
-  });
+  await db.batch([
+    db.insert(orgs).values({ id: uuid, title: orgTitle }),
+    db.insert(orgMembers).values({ orgId: uuid, userId, role: "admin" }),
+  ]);
 
   return uuid;
 }

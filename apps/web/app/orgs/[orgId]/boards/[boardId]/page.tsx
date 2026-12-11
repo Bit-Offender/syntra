@@ -38,7 +38,7 @@ export default async function BoardPage({
   const isAdmin = orgRole === "admin";
   const boardRole = isAdmin ? null : await getBoardRole(user.id, boardId);
   if (!isAdmin && !boardRole) notFound();
-
+  
   const canEdit = isAdmin || boardRole === "editor";
 
   const sections = await getBoardSections(boardId);

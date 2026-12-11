@@ -35,19 +35,19 @@ export async function createBoard(
   const boardId = crypto.randomUUID();
   const now = Date.now();
 
-  await db.transaction(async (tx) => {
-    await tx.insert(boards).values({ id: boardId, title, orgId });
-    await tx
+  await db.batch([
+    db.insert(boards).values({ id: boardId, title, orgId }),
+    db
       .insert(boardMembers)
-      .values({ boardId, userId, orgId, role: "editor" });
-    await tx.insert(sections).values(
+      .values({ boardId, userId, orgId, role: "editor" }),
+    db.insert(sections).values(
       DEFAULT_SECTIONS.map((sectionTitle, index) => ({
         boardId,
         title: sectionTitle,
         createdAt: new Date(now + index),
       })),
-    );
-  });
+    ),
+  ]);
 
   return boardId;
 }
@@ -80,21 +80,20 @@ export async function addBoardMemberByEmail(input: {
   if (!user) return "No account with that email. Ask them to sign up first.";
   if (user.id === inviterId) return "You can't change your own role.";
 
-  await db.transaction(async (tx) => {
-    await tx
+  await db.batch([
+    db
       .insert(orgMembers)
       .values({ orgId, userId: user.id, role: "member" })
-      .onConflictDoNothing(); // never downgrades an existing admin
-
-    await tx
+      .onConflictDoNothing(), // never downgrades an existing admin
+    db
       .insert(boardMembers)
       .values({ boardId, orgId, userId: user.id, role })
       .onConflictDoUpdate({
         target: [boardMembers.boardId, boardMembers.userId],
-        set: { role }, 
+        set: { role },
         setWhere: eq(boardMembers.orgId, orgId),
-      });
-  });
+      }),
+  ]);
 
   return "Member added.";
 }

@@ -4,6 +4,13 @@ import { useActionState, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { inviteOrgMemberAction } from "@/app/orgs/[orgId]/actions";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export function InviteOrgForm({ orgId }: { orgId: string }) {
   const [message, formAction, isPending] = useActionState(
@@ -15,14 +22,14 @@ export function InviteOrgForm({ orgId }: { orgId: string }) {
 
   useEffect(() => {
     if (isPending) {
-      setVisible(false); 
+      setVisible(false);
       return;
     }
     if (!message) return;
 
     setVisible(true);
     const timer = setTimeout(() => setVisible(false), 3000);
-    return () => clearTimeout(timer); 
+    return () => clearTimeout(timer);
   }, [isPending, message]);
 
   return (
@@ -34,13 +41,16 @@ export function InviteOrgForm({ orgId }: { orgId: string }) {
         required
         className="w-60"
       />
-      <select
-        name="role"
-        className="h-9 rounded-md border bg-background px-2 text-sm"
-      >
-        <option value="member">Member</option>
-        <option value="admin">Admin</option>
-      </select>
+
+      <Select name="role" defaultValue="member">
+        <SelectTrigger className="h-9 w-32">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="member">Member</SelectItem>
+          <SelectItem value="admin">Admin</SelectItem>
+        </SelectContent>
+      </Select>
       <Button type="submit" disabled={isPending}>
         {isPending ? "Adding..." : "Invite"}
       </Button>

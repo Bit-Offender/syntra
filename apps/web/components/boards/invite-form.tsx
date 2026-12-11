@@ -4,7 +4,13 @@ import { useActionState, useEffect, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { inviteMemberAction } from "@/app/orgs/[orgId]/boards/[boardId]/actions";
-import { cn } from "@/lib/utils";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export function InviteForm({
   orgId,
@@ -18,18 +24,18 @@ export function InviteForm({
     "",
   );
 
-    const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     if (isPending) {
-      setVisible(false); 
+      setVisible(false);
       return;
     }
     if (!message) return;
 
     setVisible(true);
     const timer = setTimeout(() => setVisible(false), 3000);
-    return () => clearTimeout(timer); 
+    return () => clearTimeout(timer);
   }, [isPending, message]);
 
   return (
@@ -45,13 +51,15 @@ export function InviteForm({
         required
         className="w-60"
       />
-      <select
-        name="role"
-        className="h-9 rounded-md border bg-background px-2 text-sm"
-      >
-        <option value="viewer">Viewer</option>
-        <option value="editor">Editor</option>
-      </select>
+      <Select name="role" defaultValue="viewer">
+        <SelectTrigger className="h-9 w-32">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="viewer">Viewer</SelectItem>
+          <SelectItem value="editor">Editor</SelectItem>
+        </SelectContent>
+      </Select>
       <Button
         type="button"
         disabled={isPending}

@@ -4,6 +4,8 @@ import { useActionState } from "react";
 
 import { signInWithSocial } from "@/app/auth/social-actions";
 import { Button } from "@/components/ui/button";
+import { FcGoogle } from "react-icons/fc";
+import { FaGithub } from "react-icons/fa";
 
 export function SocialButtons() {
   const [state, formAction, isPending] = useActionState(signInWithSocial, null);
@@ -25,6 +27,7 @@ export function SocialButtons() {
           disabled={isPending}
           className="h-10"
         >
+          <FcGoogle className="size-5" />
           Google
         </Button>
         <Button
@@ -35,6 +38,7 @@ export function SocialButtons() {
           disabled={isPending}
           className="h-10"
         >
+          <FaGithub className="size-5" />
           GitHub
         </Button>
       </form>
